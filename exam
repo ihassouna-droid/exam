@@ -1,0 +1,79 @@
+ - مادة برمجة صفحات الخادم
+السؤال الأول
+إنشاء جدول books باستخدام Migration:
+php artisan make:migration create_books_table
+public function up()
+{
+    Schema::create('books', function (Blueprint $table) {
+        $table->id();
+        $table->string('title');
+        $table->string('author');
+        $table->integer('year_published');
+        $table->timestamps();
+    });
+}
+php artisan migrate
+السؤال الثاني
+إنشاء Model:
+php artisan make:model Book
+إنشاء Controller:
+php artisan make:controller BookController
+إضافة كتاب:
+public function store(Request $request)
+{
+    Book::create([
+        'title' => $request->title,
+        'author' => $request->author,
+        'year_published' => $request->year_published,
+    ]);
+
+    return redirect()->back();
+}
+في Model:
+protected $fillable = ['title', 'author', 'year_published'];
+عرض الكتب:
+public function index()
+{
+    $books = Book::all();
+    return view('books.index', compact('books'));
+}
+@foreach($books as $book)
+<p>{{ $book->title }} - {{ $book->author }}</p>
+@endforeach
+حذف كتاب:
+public function destroy($id)
+{
+    $book = Book::find($id);
+    $book->delete();
+    return redirect()->back();
+}
+السؤال الثالث
+إضافة عمود status:
+$table->integer('status')->default(1);
+الحذف بدون حذف فعلي:
+public function destroy($id)
+{
+    $book = Book::find($id);
+    $book->status = 0;
+    $book->save();
+    return redirect()->back();
+}
+عرض الكتب الفعالة:
+$books = Book::where('status', 1)->get();
+إنشاء نظام تسجيل دخول:
+php artisan make:auth
+أو:
+composer require laravel/ui
+php artisan ui bootstrap --auth
+npm install && npm run dev
+حماية الصفحات:
+Route::group(['middleware' => 'auth'], function () {
+    Route::resource('books', BookController::class);
+});
+رفع المشروع على GitHub:
+git init
+git add .
+git commit -m "first commit"
+git branch -M main
+git remote add origin LINK
+git push -u origin main
